@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { supabase } from "../lib/supabase"
+import BrandMark from "./BrandMark"
 import Icon from "./Icons"
 
 type AuthMode = "login" | "register" | "forgot"
@@ -185,9 +186,7 @@ export default function AuthPage({
       <div className="relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl border border-white bg-white shadow-[0_24px_80px_rgba(30,41,59,.12)] lg:grid-cols-[.9fr_1.1fr]">
         <section className="hidden bg-[linear-gradient(145deg,#24206b,#5146d9)] p-10 text-white lg:flex lg:flex-col">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-white/15 ring-1 ring-white/20">
-              <Icon name="sparkles" size={22} />
-            </span>
+            <BrandMark className="size-11 shadow-[0_8px_24px_rgba(16,12,74,.24)]" />
             <span className="text-xl font-extrabold tracking-tight">
               SalingIsi
             </span>
@@ -213,9 +212,7 @@ export default function AuthPage({
 
         <section className="p-6 sm:p-10 lg:p-12">
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <span className="grid size-9 place-items-center rounded-xl bg-[#5b4cf0] text-white">
-              <Icon name="sparkles" size={19} />
-            </span>
+            <BrandMark className="size-10 border border-slate-100 shadow-[0_6px_18px_rgba(91,76,240,.18)]" />
             <span className="text-lg font-extrabold tracking-tight text-slate-900">
               SalingIsi
             </span>

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import AuthPage from "./components/AuthPage";
+import BrandMark from "./components/BrandMark";
 import Icon from "./components/Icons";
 import {
   completeSurvey,
@@ -23,9 +24,7 @@ const navItems: { id: Page; label: string; icon: "home" | "plus" | "user" }[] = 
 function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="grid size-9 place-items-center rounded-xl bg-[#5b4cf0] text-white shadow-[0_6px_16px_rgba(91,76,240,.25)]">
-        <Icon name="sparkles" size={20} />
-      </div>
+      <BrandMark className="size-10 border border-slate-100 shadow-[0_6px_18px_rgba(91,76,240,.18)]" />
       <div>
         <div className="w-[76px] -translate-x-1 text-lg font-extrabold tracking-[-0.04em] text-slate-900">
           SalingIsi
