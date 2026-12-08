@@ -40,10 +40,12 @@ function getErrorMessage(message: string) {
 
 export default function AuthPage({
   onRecoveryStateChange,
+  onContinueAsGuest,
   recoveryVerified = false,
   recoveryEmail = "",
 }: {
   onRecoveryStateChange?: (active: boolean) => void
+  onContinueAsGuest?: () => void
   recoveryVerified?: boolean
   recoveryEmail?: string
 }) {
@@ -453,6 +455,29 @@ export default function AuthPage({
               {!loading && <Icon name="arrow" size={17} />}
             </button>
           </form>
+
+          {mode === "login" && (
+            <div className="mt-5">
+              <div className="mb-4 flex items-center gap-3">
+                <span className="h-px flex-1 bg-slate-200" />
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                  atau
+                </span>
+                <span className="h-px flex-1 bg-slate-200" />
+              </div>
+              <button
+                type="button"
+                onClick={onContinueAsGuest}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-5 py-3.5 text-sm font-bold text-violet-700 transition hover:border-violet-300 hover:bg-violet-100"
+              >
+                <Icon name="user" size={18} />
+                Coba tanpa akun
+              </button>
+              <p className="mt-2 text-center text-[11px] leading-5 text-slate-400">
+                Jelajahi demo dengan poin simulasi. Data tidak akan disimpan.
+              </p>
+            </div>
+          )}
 
           <p className="mt-6 text-center text-sm text-slate-500">
             {mode === "login"

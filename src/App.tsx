@@ -14,6 +14,47 @@ import { supabase } from "./lib/supabase";
 import type { MySurvey, Page, PointActivity, Survey, SurveyDraft } from "./types";
 
 const categories = ["Semua", "Umum", "Pendidikan", "Teknologi", "Gaya Hidup", "Lingkungan"];
+const GUEST_USER_ID = "guest-demo";
+const GUEST_STARTING_POINTS = 25;
+
+const guestSurveys: Survey[] = [
+  {
+    id: -1,
+    ownerId: "demo-owner-1",
+    title: "Pengalaman Belajar Digital Mahasiswa",
+    description:
+      "Survei demo singkat mengenai kebiasaan mahasiswa menggunakan platform digital untuk belajar.",
+    category: "Pendidikan",
+    duration: 1,
+    reward: 5,
+    author: "Tim SalingIsi",
+    initials: "SI",
+    color: "bg-violet-100 text-violet-700",
+    link: "",
+    responses: 18,
+    target: 30,
+    status: "Aktif",
+    createdAt: "Hari ini",
+  },
+  {
+    id: -2,
+    ownerId: "demo-owner-2",
+    title: "Kebiasaan Produktif di Lingkungan Kampus",
+    description:
+      "Coba alur pengisian survei dan lihat bagaimana poin demo bertambah setelah jawaban dikirim.",
+    category: "Gaya Hidup",
+    duration: 1,
+    reward: 10,
+    author: "SalingIsi Demo",
+    initials: "SD",
+    color: "bg-sky-100 text-sky-700",
+    link: "",
+    responses: 9,
+    target: 25,
+    status: "Aktif",
+    createdAt: "Hari ini",
+  },
+];
 
 const navItems: { id: Page; label: string; icon: "home" | "plus" | "user" }[] = [
   { id: "home", label: "Daftar Survei", icon: "home" },
@@ -40,11 +81,15 @@ function Logo() {
 function Header({
   page,
   points,
+  isGuest,
   onNavigate,
+  onGuestExit,
 }: {
   page: Page;
   points: number;
+  isGuest: boolean;
   onNavigate: (page: Page) => void;
+  onGuestExit: () => void;
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
@@ -68,12 +113,23 @@ function Header({
           ))}
         </nav>
         <button
-          onClick={() => onNavigate("profile")}
+          onClick={() => (isGuest ? onGuestExit() : onNavigate("profile"))}
           className="flex items-center gap-2 rounded-full border border-violet-100 bg-violet-50 px-3 py-2 text-sm font-bold text-[#5545e8] transition hover:bg-violet-100"
         >
-          <Icon name="coins" size={18} />
-          <span>{points}</span>
-          <span className="hidden font-medium text-violet-400 sm:inline">poin</span>
+          <Icon name={isGuest ? "user" : "coins"} size={18} />
+          {isGuest ? (
+            <>
+              <span>Mode tamu</span>
+              <span className="hidden font-medium text-violet-400 sm:inline">
+                · Masuk
+              </span>
+            </>
+          ) : (
+            <>
+              <span>{points}</span>
+              <span className="hidden font-medium text-violet-400 sm:inline">poin</span>
+            </>
+          )}
         </button>
       </div>
     </header>
@@ -111,17 +167,25 @@ function SurveyCard({
   survey,
   completed,
   isOwner,
+  isGuest,
   onComplete,
+  onGuestStart,
 }: {
   survey: Survey;
   completed: boolean;
   isOwner: boolean;
+  isGuest: boolean;
   onComplete: (survey: Survey) => Promise<void>;
+  onGuestStart: (survey: Survey) => void;
 }) {
   const [started, setStarted] = useState(false);
   const [completing, setCompleting] = useState(false);
 
   async function handleAction() {
+    if (isGuest) {
+      onGuestStart(survey);
+      return;
+    }
     if (!started) {
       window.open(survey.link, "_blank", "noopener,noreferrer");
       setStarted(true);
@@ -198,7 +262,7 @@ function SurveyCard({
             </>
           ) : (
             <>
-              {started ? "Selesai mengisi" : "Isi survei"}{" "}
+              {isGuest ? "Coba demo" : started ? "Selesai mengisi" : "Isi survei"}{" "}
               <Icon name={started ? "check" : "arrow"} size={15} />
             </>
           )}
@@ -213,14 +277,20 @@ function HomePage({
   userId,
   points,
   completed,
+  isGuest,
   onComplete,
+  onGuestStart,
+  onGuestExit,
   onNavigate,
 }: {
   surveys: Survey[];
   userId: string;
   points: number;
   completed: number[];
+  isGuest: boolean;
   onComplete: (survey: Survey) => Promise<void>;
+  onGuestStart: (survey: Survey) => void;
+  onGuestExit: () => void;
   onNavigate: (page: Page) => void;
 }) {
   const [category, setCategory] = useState("Semua");
@@ -240,7 +310,8 @@ function HomePage({
           <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_380px]">
             <div className="max-w-2xl">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/70 px-3 py-1.5 text-xs font-bold text-violet-600">
-                <Icon name="sparkles" size={15} /> Take and give, bertumbuh bersama
+                <Icon name="sparkles" size={15} />{" "}
+                {isGuest ? "Mode tamu · data hanya simulasi" : "Take and give, bertumbuh bersama"}
               </div>
               <h1 className="text-4xl font-black leading-[1.1] tracking-[-0.045em] text-slate-900 sm:text-5xl">
                 Bantu riset teman,
@@ -266,11 +337,17 @@ function HomePage({
                 </span>
               </div>
               <button
-                onClick={() => onNavigate("create")}
+                onClick={() => (isGuest ? onGuestExit() : onNavigate("create"))}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#5b4cf0] py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(91,76,240,.25)] transition hover:bg-[#493bd1]"
               >
-                <Icon name="plus" size={18} /> Publikasikan survei
+                <Icon name={isGuest ? "user" : "plus"} size={18} />{" "}
+                {isGuest ? "Masuk untuk publikasi" : "Publikasikan survei"}
               </button>
+              {isGuest && (
+                <p className="mt-3 text-center text-[11px] font-medium leading-5 text-slate-400">
+                  Poin dan progres tamu tidak disimpan.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -318,7 +395,9 @@ function HomePage({
                 survey={survey}
                 completed={completed.includes(survey.id)}
                 isOwner={survey.ownerId === userId}
+                isGuest={isGuest}
                 onComplete={onComplete}
+                onGuestStart={onGuestStart}
               />
             ))}
           </div>
@@ -336,6 +415,123 @@ function HomePage({
         )}
       </section>
     </main>
+  );
+}
+
+function GuestSurveyDialog({
+  survey,
+  onClose,
+  onSubmit,
+}: {
+  survey: Survey;
+  onClose: () => void;
+  onSubmit: (survey: Survey) => void;
+}) {
+  const [learningFrequency, setLearningFrequency] = useState("");
+  const [experience, setExperience] = useState("");
+  const canSubmit = learningFrequency !== "" && experience !== "";
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (canSubmit) onSubmit(survey);
+  }
+
+  return (
+    <div className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guest-survey-title"
+        className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl"
+      >
+        <div className="border-b border-slate-100 px-6 py-5">
+          <div className="mb-2 flex items-center justify-between gap-4">
+            <span className="rounded-full bg-violet-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-violet-600">
+              Simulasi survei
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              Tutup
+            </button>
+          </div>
+          <h2
+            id="guest-survey-title"
+            className="text-xl font-black tracking-[-0.03em] text-slate-900"
+          >
+            {survey.title}
+          </h2>
+          <p className="mt-1 text-sm leading-6 text-slate-500">
+            Jawaban ini hanya untuk demonstrasi dan tidak akan disimpan.
+          </p>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-6 p-6">
+          <fieldset>
+            <legend className="mb-3 text-sm font-bold text-slate-800">
+              Seberapa sering kamu menggunakan platform digital untuk belajar?
+            </legend>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {["Jarang", "Kadang-kadang", "Setiap hari"].map((option) => (
+                <label
+                  key={option}
+                  className={`cursor-pointer rounded-xl border px-3 py-3 text-center text-xs font-bold transition ${
+                    learningFrequency === option
+                      ? "border-violet-500 bg-violet-50 text-violet-700"
+                      : "border-slate-200 text-slate-500 hover:border-violet-200"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="learning-frequency"
+                    value={option}
+                    checked={learningFrequency === option}
+                    onChange={(event) => setLearningFrequency(event.target.value)}
+                    className="sr-only"
+                  />
+                  {option}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-3 text-sm font-bold text-slate-800">
+              Bagaimana pengalamanmu mencoba SalingIsi?
+            </legend>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {["Mudah", "Cukup jelas", "Perlu panduan"].map((option) => (
+                <label
+                  key={option}
+                  className={`cursor-pointer rounded-xl border px-3 py-3 text-center text-xs font-bold transition ${
+                    experience === option
+                      ? "border-violet-500 bg-violet-50 text-violet-700"
+                      : "border-slate-200 text-slate-500 hover:border-violet-200"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="experience"
+                    value={option}
+                    checked={experience === option}
+                    onChange={(event) => setExperience(event.target.value)}
+                    className="sr-only"
+                  />
+                  {option}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <button
+            disabled={!canSubmit}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#5b4cf0] py-3.5 text-sm font-bold text-white transition hover:bg-[#493bd1] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+          >
+            Kirim jawaban demo · +{survey.reward} poin
+            <Icon name="arrow" size={17} />
+          </button>
+        </form>
+      </div>
+    </div>
   );
 }
 
@@ -753,6 +949,7 @@ function StatCard({
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [passwordRecoveryActive, setPasswordRecoveryActive] = useState(false);
   const [passwordRecoveryFromLink, setPasswordRecoveryFromLink] = useState(false);
@@ -763,6 +960,7 @@ export default function App() {
   const [activities, setActivities] = useState<PointActivity[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [toast, setToast] = useState("");
+  const [guestSurvey, setGuestSurvey] = useState<Survey | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -863,6 +1061,27 @@ export default function App() {
     }
   }
 
+  function handleGuestComplete(survey: Survey) {
+    if (completed.includes(survey.id)) return;
+    const activity: PointActivity = {
+      id: Date.now(),
+      title: "Survei demo selesai",
+      detail: survey.title,
+      amount: survey.reward,
+      date: "Baru saja",
+    };
+    setSurveys(
+      surveys.map((item) =>
+        item.id === survey.id ? { ...item, responses: item.responses + 1 } : item,
+      ),
+    );
+    setCompleted([...completed, survey.id]);
+    setPoints(points + survey.reward);
+    setActivities([activity, ...activities]);
+    setGuestSurvey(null);
+    setToast(`Simulasi selesai. +${survey.reward} poin demo ditambahkan!`);
+  }
+
   async function handleCreate(survey: SurveyDraft) {
     try {
       const result = await createSurveyRequest(survey);
@@ -893,8 +1112,28 @@ export default function App() {
   }
 
   function navigate(target: Page) {
+    if (isGuest && target !== "home") {
+      setToast("Masuk dengan akun mahasiswa untuk menggunakan fitur ini.");
+      return;
+    }
     setPage(target);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleContinueAsGuest() {
+    setIsGuest(true);
+    setPage("home");
+    setPoints(GUEST_STARTING_POINTS);
+    setCompleted([]);
+    setSurveys(guestSurveys);
+    setActivities([]);
+    setDataLoading(false);
+  }
+
+  function handleGuestExit() {
+    setIsGuest(false);
+    setGuestSurvey(null);
+    setPage("home");
   }
 
   function handlePasswordRecoveryStateChange(active: boolean) {
@@ -922,10 +1161,11 @@ export default function App() {
     );
   }
 
-  if (!session || passwordRecoveryActive) {
+  if ((!session && !isGuest) || passwordRecoveryActive) {
     return (
       <AuthPage
         onRecoveryStateChange={handlePasswordRecoveryStateChange}
+        onContinueAsGuest={handleContinueAsGuest}
         recoveryVerified={passwordRecoveryFromLink}
         recoveryEmail={session?.user.email}
       />
@@ -934,14 +1174,23 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white pb-20 text-slate-900 md:pb-0">
-      <Header page={page} points={points} onNavigate={navigate} />
+      <Header
+        page={page}
+        points={points}
+        isGuest={isGuest}
+        onNavigate={navigate}
+        onGuestExit={handleGuestExit}
+      />
       {page === "home" && (
         <HomePage
           surveys={surveys}
-          userId={session.user.id}
+          userId={session?.user.id ?? GUEST_USER_ID}
           points={points}
           completed={completed}
+          isGuest={isGuest}
           onComplete={handleComplete}
+          onGuestStart={setGuestSurvey}
+          onGuestExit={handleGuestExit}
           onNavigate={navigate}
         />
       )}
@@ -960,6 +1209,13 @@ export default function App() {
         />
       )}
       <MobileNav page={page} onNavigate={navigate} />
+      {guestSurvey && (
+        <GuestSurveyDialog
+          survey={guestSurvey}
+          onClose={() => setGuestSurvey(null)}
+          onSubmit={handleGuestComplete}
+        />
+      )}
       {toast && (
         <div className="fixed bottom-24 left-1/2 z-[60] flex w-[calc(100%-32px)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-2xl bg-slate-900 px-4 py-3.5 text-sm font-semibold text-white shadow-2xl md:bottom-7">
           <span className="grid size-7 shrink-0 place-items-center rounded-full bg-emerald-500">
