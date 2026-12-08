@@ -468,7 +468,7 @@ export default function AuthPage({
               <button
                 type="button"
                 onClick={onContinueAsGuest}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-5 py-3.5 text-sm font-bold text-violet-700 transition hover:border-violet-300 hover:bg-violet-100"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#5B4CF0] bg-white px-5 py-3.5 text-sm font-bold text-[#5B4CF0] transition hover:bg-[#5B4CF0]/5"
               >
                 <Icon name="user" size={18} />
                 Coba tanpa akun

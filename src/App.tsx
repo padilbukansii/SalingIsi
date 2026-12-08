@@ -114,20 +114,20 @@ function Header({
         </nav>
         <button
           onClick={() => (isGuest ? onGuestExit() : onNavigate("profile"))}
-          className="flex items-center gap-2 rounded-full border border-violet-100 bg-violet-50 px-3 py-2 text-sm font-bold text-[#5545e8] transition hover:bg-violet-100"
+          className="flex items-center gap-2 rounded-full border border-[#5B4CF0]/25 bg-white px-3 py-2 text-sm font-bold text-[#5B4CF0] transition hover:bg-[#5B4CF0]/5"
         >
           <Icon name={isGuest ? "user" : "coins"} size={18} />
           {isGuest ? (
             <>
               <span>Mode tamu</span>
-              <span className="hidden font-medium text-violet-400 sm:inline">
+              <span className="hidden font-medium sm:inline">
                 · Masuk
               </span>
             </>
           ) : (
             <>
               <span>{points}</span>
-              <span className="hidden font-medium text-violet-400 sm:inline">poin</span>
+              <span className="hidden font-medium sm:inline">poin</span>
             </>
           )}
         </button>
