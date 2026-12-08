@@ -1,21 +1,28 @@
 import type { PointActivity, Survey, SurveyDraft } from "../types"
-import { projectId } from "../../utils/supabase/info"
+import { projectId, publicAnonKey } from "../../utils/supabase/info"
 import { supabase } from "./supabase"
 
 const apiUrl = `https://${projectId}.supabase.co/functions/v1/make-server-833bdb29`
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+async function request<T>(
+  path: string,
+  options?: RequestInit,
+  allowAnonymous = false,
+): Promise<T> {
   const {
     data: { session },
   } = await supabase.auth.getSession()
 
-  if (!session) throw new Error("Sesi tidak ditemukan. Silakan masuk kembali.")
+  if (!session && !allowAnonymous) {
+    throw new Error("Sesi tidak ditemukan. Silakan masuk kembali.")
+  }
 
   const response = await fetch(`${apiUrl}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${session.access_token}`,
+      Authorization: `Bearer ${session?.access_token ?? publicAnonKey}`,
+      apikey: publicAnonKey,
       ...options?.headers,
     },
   })
@@ -39,6 +46,10 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export function getSurveys() {
   return request<{ surveys: Survey[] }>("/surveys")
+}
+
+export function getPublicSurveys() {
+  return request<{ surveys: Survey[] }>("/surveys/public", undefined, true)
 }
 
 export function getMyState() {

@@ -44,7 +44,7 @@ app.use(
   "/*",
   cors({
     origin: "*",
-    allowHeaders: ["Content-Type", "Authorization"],
+    allowHeaders: ["Content-Type", "Authorization", "apikey"],
     allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
     exposeHeaders: ["Content-Length"],
     maxAge: 600,
@@ -117,6 +117,15 @@ app.on("GET", [`${apiPrefix}/surveys`, "/surveys"], async (c) => {
   const surveys = (await kv.getByPrefix("survey:")) as StoredSurvey[];
   return c.json({
     surveys: surveys.sort((a, b) => b.id - a.id),
+  });
+});
+
+app.on("GET", [`${apiPrefix}/surveys/public`, "/surveys/public"], async (c) => {
+  const surveys = (await kv.getByPrefix("survey:")) as StoredSurvey[];
+  return c.json({
+    surveys: surveys
+      .sort((a, b) => b.id - a.id)
+      .map((survey) => ({ ...survey, ownerId: "" })),
   });
 });
 
