@@ -247,10 +247,11 @@ function HomePage({
           <div className="pointer-events-none absolute -right-20 -top-28 size-80 rounded-full bg-violet-200/30 blur-3xl" />
           <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_380px]">
             <div className="max-w-2xl">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/70 px-3 py-1.5 text-xs font-bold text-violet-600">
-                <Icon name="sparkles" size={15} />{" "}
-                {isGuest ? "Mode tamu · data hanya simulasi" : "Take and give, bertumbuh bersama"}
-              </div>
+              {!isGuest && (
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/70 px-3 py-1.5 text-xs font-bold text-violet-600">
+                  <Icon name="sparkles" size={15} /> Take and give, bertumbuh bersama
+                </div>
+              )}
               <h1 className="text-4xl font-black leading-[1.1] tracking-[-0.045em] text-slate-900 sm:text-5xl">
                 Bantu riset teman,
                 <br />
