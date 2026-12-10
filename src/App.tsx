@@ -146,8 +146,7 @@ function SurveyCard({
           {survey.category}
         </span>
         <div className="flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-extrabold text-amber-600">
-          <Icon name="coins" size={16} />
-          +{survey.reward}
+          +{survey.reward} poin
         </div>
       </div>
       <h3 className="mb-2.5 text-lg font-extrabold leading-snug tracking-[-0.025em] text-slate-900">
